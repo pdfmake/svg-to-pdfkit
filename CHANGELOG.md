@@ -5,6 +5,7 @@
 - Added a support for parsing `hsl()` and `hsla()` color formats
 - Added support for `orient="auto-start-reverse"` on SVG markers
 - Added support for SVG `transform-origin`
+- Added support for planar `translate3d(x, y, 0)` transforms
 - Added support for skipping `DOCTYPE` declarations with an internal DTD subset
 - Added support for registered PDFKit spot colors
 - Added a `cmyk` option to convert named colors to CMYK

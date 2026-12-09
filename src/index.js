@@ -675,8 +675,23 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
     }
     function parseTranform(v) {
       let parser = new StringParser((v || '').trim()), result = [1, 0, 0, 1, 0, 0], temp;
-      while (temp = parser.match(/^([A-Za-z]+)\s*[(]([^(]+)[)]/, true)) {
-        let func = temp[1], nums = [], parser2 = new StringParser(temp[2].trim()), temp2;
+      while (temp = parser.match(/^([A-Za-z][A-Za-z0-9]*)\s*[(]([^(]+)[)]/, true)) {
+        const func = temp[1];
+        parser.matchSeparator();
+        if (func.toLowerCase() === 'translate3d') {
+          const args = temp[2].split(',');
+          if (args.length !== 3) {return;}
+          const [x, y, z] = args.map(arg => {
+            const coordinate = new StringParser(arg.trim());
+            const number = coordinate.matchNumber();
+            coordinate.match(/^px/i);
+            return coordinate.matchAll() ? NaN : Number(number);
+          });
+          if (!Number.isFinite(x) || !Number.isFinite(y) || z !== 0) {return;}
+          result = multiplyMatrix(result, [1, 0, 0, 1, x, y]);
+          continue;
+        }
+        let nums = [], parser2 = new StringParser(temp[2].trim()), temp2;
         while (temp2 = parser2.matchNumber()) {
           nums.push(Number(temp2));
           parser2.matchSeparator();
@@ -704,7 +719,6 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
           let a = nums[0] * Math.PI / 180;
           result = multiplyMatrix(result, [1, Math.tan(a), 0, 1, 0, 0]);
         } else {return;}
-        parser.matchSeparator();
       }
       if (parser.matchAll()) {return;}
       return result;

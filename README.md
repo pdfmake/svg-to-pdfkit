@@ -16,21 +16,21 @@ npm install @pdfmake/svg-to-pdfkit --save
 
 ## Use
 
-```sh
+```js
 SVGtoPDF(doc, svg, x, y, options);
 ```
 
 &nbsp; &nbsp; If you prefer, you can add the function to the PDFDocument prototype:
 
-```sh
+```js
 PDFDocument.prototype.addSVG = function(svg, x, y, options) {
-  return SVGtoPDF(this, svg, x, y, options), this;
+  return SVGtoPDF(this, svg, x, y, options);
 };
 ```
 
 &nbsp; &nbsp; And then simply call:
 
-```sh
+```js
 doc.addSVG(svg, x, y, options);
 ```
 

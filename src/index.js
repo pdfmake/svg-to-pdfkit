@@ -22,6 +22,7 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       cap: 8745, cup: 8746, int: 8747, there4: 8756, sim: 8764, cong: 8773, asymp: 8776, ne: 8800, equiv: 8801, le: 8804, ge: 8805, sub: 8834, sup: 8835, nsub: 8836, sube: 8838, supe: 8839, oplus: 8853, otimes: 8855, perp: 8869, sdot: 8901, lceil: 8968, rceil: 8969, lfloor: 8970, rfloor: 8971, lang: 9001, rang: 9002, loz: 9674, spades: 9824, clubs: 9827, hearts: 9829, diams: 9830};
     const PathArguments = {A: 7, a: 7, C: 6, c: 6, H: 1, h: 1, L: 2, l: 2, M: 2, m: 2, Q: 4, q: 4, S: 4, s: 4, T: 2, t: 2, V: 1, v: 1, Z: 0, z: 0};
     const PathFlags = {A3: true, A4: true, a3: true, a4: true};
+    const CenterTransformOrigin = ['50%', '50%'];
     const Properties = {
       'color':              {inherit: true, initial: undefined},
       'visibility':         {inherit: true, initial: 'visible', values: {'hidden': 'hidden', 'collapse': 'hidden', 'visible':'visible'}},
@@ -57,6 +58,7 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       'marker-end':         {inherit: true, initial: 'none'},
       'opacity':            {inherit: false, initial: 1},
       'transform':          {inherit: false, initial: [1, 0, 0, 1, 0, 0]},
+      'transform-origin':   {inherit: false, initial: [0, 0]},
       'display':            {inherit: false, initial: 'inline', values: {'none':'none', 'inline':'inline', 'block':'inline'}},
       'clip-path':          {inherit: false, initial: 'none'},
       'mask':               {inherit: false, initial: 'none'},
@@ -1389,7 +1391,7 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
               value = this.attr(key);
               break;
           }
-          if (value === 'inherit') {
+          if (value === 'inherit' && key !== 'transform-origin') {
             result = (this.inherits ? this.inherits.get(key) : keyInfo.initial);
             if (result != null) {return styleCache[key] = result;}
           }
@@ -1418,6 +1420,32 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
               case 'transform':
                 result = parseTranform(value);
                 break;
+              case 'transform-origin': {
+                value = value.trim().toLowerCase();
+                if (value === 'inherit') {
+                  result = this.inherits ? this.inherits.get(key) : CenterTransformOrigin;
+                  break;
+                }
+                if (value === 'initial' || value === 'unset') {
+                  result = CenterTransformOrigin;
+                  break;
+                }
+                let [x, y = 'center', z, extra] = value.split(/\s+/);
+                if (extra !== undefined) {break;}
+                // A length on the z axis is valid but has no effect on a 2D transform.
+                if (z !== undefined && (z.endsWith('%') || !Number.isFinite(this.computeLength(z, 1)))) {break;}
+                if (/^(top|bottom|center)$/.test(x) && /^(left|right|center)$/.test(y)) {
+                  [x, y] = [y, x];
+                }
+                const offsets = {left: '0%', top: '0%', center: '50%', right: '100%', bottom: '100%'};
+                x = x.replace(/^(left|center|right)$/, keyword => offsets[keyword]);
+                y = y.replace(/^(top|center|bottom)$/, keyword => offsets[keyword]);
+                const lengthX = this.computeLength(x, 1), lengthY = this.computeLength(y, 1);
+                if (Number.isFinite(lengthX) && Number.isFinite(lengthY)) {
+                  result = [x.endsWith('%') ? x : lengthX, y.endsWith('%') ? y : lengthY];
+                }
+                break;
+              }
               case 'stroke-dasharray':
                 if (value === 'none') {
                   result = [];
@@ -1501,6 +1529,10 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
             if (result != null) {return styleCache[key] = result;}
           }
         }
+        // The outer SVG uses the CSS initial origin. Descendants default to (0, 0).
+        if (key === 'transform-origin' && this.name === 'svg' && this.isOuterElement) {
+          return styleCache[key] = CenterTransformOrigin;
+        }
         return styleCache[key] = (keyInfo.inherit && this.inherits ? this.inherits.get(key) : keyInfo.initial);
       };
       this.getChildren = function() {
@@ -1540,6 +1572,16 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
 
     var SvgElemStylable = function(obj, inherits) {
       SvgElem.call(this, obj, inherits);
+      this.getLocalTransform = function(width, height) {
+        const matrix = this.get('transform');
+        if (matrix[0] === 1 && matrix[1] === 0 && matrix[2] === 0 && matrix[3] === 1) {return matrix;}
+        const [originX, originY] = this.get('transform-origin');
+        if (originX === 0 && originY === 0) {return matrix;}
+        const x = typeof originX === 'number' ? originX : this.computeLength(originX, width === undefined ? this.getVWidth() : width);
+        const y = typeof originY === 'number' ? originY : this.computeLength(originY, height === undefined ? this.getVHeight() : height);
+        return multiplyMatrix([1, 0, 0, 1, x, y], matrix, [1, 0, 0, 1, -x, -y]);
+      };
+      this.getTransformation = this.getLocalTransform;
       this.transform = function() {
         doc.transform.apply(doc, this.getTransformation());
       };
@@ -1618,6 +1660,7 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       SvgElemHasChildren.call(this, obj, inherits);
       this.drawContent = function(isClip, isMask) {
         this.transform();
+        if (this.link && !isClip && !isMask) {this.addLink();}
         let clipped = this.clip(),
             masked = this.mask(),
             group;
@@ -1648,7 +1691,7 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
         doc.restore();
       };
       this.getTransformation = function() {
-        return multiplyMatrix(this.get('transform'), [1, 0, 0, 1, x, y]);
+        return multiplyMatrix(this.getLocalTransform(), [1, 0, 0, 1, x, y]);
       };
     };
 
@@ -1682,12 +1725,8 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       SvgElemContainer.call(this, obj, inherits);
       this.drawInDocument = function(isClip, isMask) {
         doc.save();
-        if (this.link && !isClip && !isMask) {this.addLink();}
         this.drawContent(isClip, isMask);
         doc.restore();
-      };
-      this.getTransformation = function() {
-        return this.get('transform');
       };
     };
 
@@ -1731,11 +1770,15 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       this.getVHeight = function() {
         return viewBox[3];
       };
+      const getViewportTransform = () => this.getLocalTransform(
+        this.isOuterElement ? width : this.getParentVWidth(),
+        this.isOuterElement ? height : this.getParentVHeight()
+      );
       this.drawInDocument = function(isClip, isMask) {
         doc.save();
         if (this.get('overflow') === 'hidden') {
           new SvgShape().M(x, y).L(x + width, y).L(x + width, y + height).L(x, y + height).Z()
-                        .transform(this.get('transform'))
+                        .transform(getViewportTransform())
                         .insertInDocument();
           doc.clip();
         }
@@ -1744,7 +1787,7 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       };
       this.getTransformation = function() {
         return multiplyMatrix(
-          this.get('transform'),
+          getViewportTransform(),
           [1, 0, 0, 1, x, y],
           parseAspectRatio(aspectRatio, width, height, viewBox[2], viewBox[3]),
           [1, 0, 0, 1, -viewBox[0], -viewBox[1]]
@@ -1777,9 +1820,6 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       }
       if (width === 'auto' || width < 0) {width = 0;}
       if (height === 'auto' || height < 0) {height = 0;}
-      this.getTransformation = function() {
-        return this.get('transform');
-      };
       this.getBoundingShape = function() {
         return new SvgShape().M(x, y).L(x + width, y).M(x + width, y + height).L(x, y + height);
       };
@@ -2005,9 +2045,6 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       this.dashScale = 1;
       this.getBoundingShape = function() {
         return this.shape;
-      };
-      this.getTransformation = function() {
-        return this.get('transform');
       };
       this.drawInDocument = function(isClip, isMask) {
         if (this.get('visibility') === 'hidden' || !this.shape) {return;}
@@ -2265,7 +2302,7 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       this.useMask = function(bBox) {
         let group = docBeginGroup(getPageBBox());
         doc.save();
-        doc.transform.apply(doc, this.get('transform'));
+        this.transform();
         if (this.attr('clipPathUnits') === 'objectBoundingBox') {
           doc.transform(bBox[2] - bBox[0], 0, 0, bBox[3] - bBox[1], bBox[0], bBox[1]);
         }
@@ -2435,7 +2472,7 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
         this.pathScale = this.pathObject.totalLength / this.pathLength;
       } else if ((temp = this.getUrl('href') || this.getUrl('xlink:href')) && temp.nodeName === 'path') {
         let pathElem = new SvgElemPath(temp, this);
-        this.pathObject = pathElem.shape.clone().transform(pathElem.get('transform'));
+        this.pathObject = pathElem.shape.clone().transform(pathElem.getTransformation());
         this.pathLength = this.chooseValue(pathElem.pathLength, this.pathObject.totalLength);
         this.pathScale = this.pathObject.totalLength / this.pathLength;
       }
@@ -2652,9 +2689,6 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
           textOnPath(textPaths[i]);
         }
       })(this);
-      this.getTransformation = function() {
-        return this.get('transform');
-      };
       this.drawInDocument = function(isClip, isMask) {
         doc.save();
         this.transform();

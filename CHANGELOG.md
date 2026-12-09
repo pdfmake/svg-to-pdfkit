@@ -5,6 +5,7 @@
 - Added a support for parsing `hsl()` and `hsla()` color formats
 - Added support for `orient="auto-start-reverse"` on SVG markers
 - Fixed inline `style` precedence over stylesheet rules
+- Added support for SVG `transform-origin`
 
 ## 0.2.0 - 2026-11-13
 

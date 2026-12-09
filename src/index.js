@@ -1375,15 +1375,15 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       this.get = function(key) {
         if (styleCache[key] !== undefined) {return styleCache[key];}
         let keyInfo = Properties[key] || {}, value, result;
+        // browser-computed styles already reflect the cascade
+        const cssValue = key !== 'transform' ? this.css[keyInfo.css || key] : undefined;
         for (let i = 0; i < 3; i++) {
           switch (i) {
             case 0:
-              if (key !== 'transform') { // the CSS transform behaves strangely
-                value = this.css[keyInfo.css || key];
-              }
+              value = useCSS ? cssValue : this.style[key];
               break;
             case 1:
-              value = this.style[key];
+              value = useCSS ? this.style[key] : cssValue;
               break;
             case 2:
               value = this.attr(key);

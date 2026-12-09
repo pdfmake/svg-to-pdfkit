@@ -10,6 +10,7 @@
 - Added support for registered PDFKit spot colors
 - Added a `cmyk` option to convert named colors to CMYK
 - Added support for `mix-blend-mode` on SVG groups
+- Added support for `mask-type="alpha"` on SVG masks
 - Fixed inline `style` precedence over stylesheet rules
 
 ## 0.2.0 - 2026-11-13

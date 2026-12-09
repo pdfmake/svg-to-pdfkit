@@ -72,6 +72,7 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       'display':            {inherit: false, initial: 'inline', values: {'none':'none', 'inline':'inline', 'block':'inline'}},
       'clip-path':          {inherit: false, initial: 'none'},
       'mask':               {inherit: false, initial: 'none'},
+      'mask-type':          {inherit: false, initial: 'Luminosity'},
       'overflow':           {inherit: false, initial: 'hidden', values: {'hidden':'hidden', 'scroll':'hidden', 'visible':'visible'}},
       'vector-effect':      {inherit: true, initial: 'none', values: {'none':'none', 'non-scaling-stroke':'non-scaling-stroke'}}
     };
@@ -125,11 +126,13 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       doc.page.xobjects[group.name] = group.xobj;
       doc.addContent('/' + group.name + ' Do');
     }
-    function docApplyMask(group, clip) {
+    function docApplyMask(group, maskType = 'Luminosity') {
       let name = 'M' + (doc._maskCount = (doc._maskCount || 0) + 1);
+      const softMask = {S: maskType, G: group.xobj};
+      if (maskType === 'Luminosity') {softMask.BC = [0, 0, 0];}
       let gstate = doc.ref({
         Type: 'ExtGState', CA: 1, ca: 1, BM: 'Normal',
-        SMask: {S: 'Luminosity', G: group.xobj, BC: (clip ? [0, 0, 0] : [1, 1, 1])}
+        SMask: softMask
       });
       gstate.end();
       doc.page.ext_gstates[name] = gstate;
@@ -586,7 +589,7 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
     function opacityToColor(color, opacity, isMask) {
       let newColor = color[0].slice(),
           newOpacity = color[1] * opacity;
-      if (isMask) {
+      if (isMask === 'Luminosity') {
         const spotColor = getSpotColor(newColor);
         if (spotColor || (Array.isArray(newColor) && newColor.length === 4)) {
           return [cmykToRgb(spotColor ? spotColor.values : newColor).map(channel => channel * newOpacity), 1];
@@ -1492,6 +1495,15 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
                   result = Math.max(0, Math.min(1, parsed));
                 }
                 break;
+              case 'mask-type': {
+                const maskType = value.trim().toLowerCase();
+                if (maskType === 'alpha') {
+                  result = 'Alpha';
+                } else if (maskType === 'luminance' || maskType === 'initial' || maskType === 'unset') {
+                  result = 'Luminosity';
+                }
+                break;
+              }
               case 'transform':
                 result = parseTranform(value);
                 break;
@@ -2393,13 +2405,14 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
         this.drawChildren(true, false);
         doc.restore();
         docEndGroup(group);
-        docApplyMask(group, true);
+        docApplyMask(group);
       };
     };
 
     var SvgElemMask = function(obj, inherits) {
       SvgElemHasChildren.call(this, obj, inherits);
       this.useMask = function(bBox) {
+        const maskType = this.get('mask-type');
         let group = docBeginGroup(getPageBBox(), true);
         doc.save();
         let x, y, w, h;
@@ -2418,10 +2431,10 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
           doc.transform(bBox[2] - bBox[0], 0, 0, bBox[3] - bBox[1], bBox[0], bBox[1]);
         }
         this.clip();
-        this.drawChildren(false, true);
+        this.drawChildren(false, maskType);
         doc.restore();
         docEndGroup(group);
-        docApplyMask(group, true);
+        docApplyMask(group, maskType);
       };
     };
 

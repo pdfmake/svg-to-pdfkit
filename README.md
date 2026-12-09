@@ -47,9 +47,14 @@ doc.addSVG(svg, x, y, options);
       - imageCallback [function] = same as above for the images (for Node.js)
       - documentCallback [function] = same as above for the external SVG documents
       - colorCallback [function] = function called to get color, making mapping to CMYK possible
+      - cmyk [boolean] = convert named colors to CMYK (default = false)
       - warningCallback [function] = function called when there is a warning
       - assumePt [boolean] = assume that units are PDF points instead of SVG pixels
       - precision [number] = precision factor for approximative calculations (default = 3)
+
+## Spot colors
+
+Register a spot color with PDFKit before calling `SVGtoPDF`, then use its name in the SVG. For example, `doc.addSpotColor('Brand Orange', 0, 60, 100, 0)` makes `fill="Brand Orange"` available. Gradients with multiple stops use the spot color's CMYK equivalent.
 
 ## Fonts
 In the browser, it's easier to register fonts (<a href="https://github.com/foliojs/pdfkit/issues/623#issuecomment-284625259">see here how</a>) before calling SVGtoPDF. SVGtoPDF doesn't wait for font loading with asynchronous XMLHttpRequest.
@@ -64,7 +69,8 @@ If your fonts don't follow this pattern, or you want to register fonts at the mo
  - text elements: text, tspan, textPath
  - text attributes: x, y, dx, dy, rotate, text-anchor, textLength, word-spacing, letter-spacing, font-size
  - styling: with attributes only
- - colors: fill, stroke & color (rgb, rgba, hex, string), fill-opacity, stroke-opacity & opacity
+ - colors: fill, stroke & color (RGB, RGBA, hex, named colors, HSL, HSLA, CMYK and registered spot colors), fill-opacity, stroke-opacity & opacity
+ - blend modes on groups via `mix-blend-mode`
  - units: all standard units
  - transformations: transform, viewBox & preserveAspectRatio attributes
  - clip paths & masks

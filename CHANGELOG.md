@@ -7,6 +7,9 @@
 - Fixed inline `style` precedence over stylesheet rules
 - Added support for SVG `transform-origin`
 - Added support for skipping `DOCTYPE` declarations with an internal DTD subset
+- Added support for registered PDFKit spot colors
+- Added a `cmyk` option to convert named colors to CMYK
+- Added support for `mix-blend-mode` on SVG groups
 
 ## 0.2.0 - 2026-11-13
 

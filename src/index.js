@@ -1,6 +1,9 @@
 var SVGtoPDF = function(doc, svg, x, y, options) {
     "use strict";
 
+    options = options || {};
+    const useCmyk = options.cmyk === true;
+
     const NamedColors = {aliceblue: [240,248,255], antiquewhite: [250,235,215], aqua: [0,255,255], aquamarine: [127,255,212], azure: [240,255,255], beige: [245,245,220], bisque: [255,228,196], black: [0,0,0], blanchedalmond: [255,235,205], blue: [0,0,255], blueviolet: [138,43,226], brown: [165,42,42], burlywood: [222,184,135], cadetblue: [95,158,160], chartreuse: [127,255,0],
       chocolate: [210,105,30], coral: [255,127,80], cornflowerblue: [100,149,237], cornsilk: [255,248,220], crimson: [220,20,60], cyan: [0,255,255], darkblue: [0,0,139], darkcyan: [0,139,139], darkgoldenrod: [184,134,11], darkgray: [169,169,169], darkgrey: [169,169,169], darkgreen: [0,100,0], darkkhaki: [189,183,107], darkmagenta: [139,0,139], darkolivegreen: [85,107,47],
       darkorange: [255,140,0], darkorchid: [153,50,204], darkred: [139,0,0], darksalmon: [233,150,122], darkseagreen: [143,188,143], darkslateblue: [72,61,139], darkslategray: [47,79,79], darkslategrey: [47,79,79], darkturquoise: [0,206,209], darkviolet: [148,0,211], deeppink: [255,20,147], deepskyblue: [0,191,255], dimgray: [105,105,105], dimgrey: [105,105,105],
@@ -11,7 +14,9 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       navajowhite: [255,222,173], navy: [0,0,128], oldlace: [253,245,230], olive: [128,128,0], olivedrab: [107,142,35], orange: [255,165,0], orangered: [255,69,0], orchid: [218,112,214], palegoldenrod: [238,232,170], palegreen: [152,251,152], paleturquoise: [175,238,238], palevioletred: [219,112,147], papayawhip: [255,239,213], peachpuff: [255,218,185], peru: [205,133,63],
       pink: [255,192,203], plum: [221,160,221], powderblue: [176,224,230], purple: [128,0,128], rebeccapurple: [102,51,153], red: [255,0,0], rosybrown: [188,143,143], royalblue: [65,105,225], saddlebrown: [139,69,19], salmon: [250,128,114], sandybrown: [244,164,96], seagreen: [46,139,87], seashell: [255,245,238], sienna: [160,82,45], silver: [192,192,192], skyblue: [135,206,235],
       slateblue: [106,90,205], slategray: [112,128,144], slategrey: [112,128,144], snow: [255,250,250], springgreen: [0,255,127], steelblue: [70,130,180], tan: [210,180,140], teal: [0,128,128], thistle: [216,191,216], tomato: [255,99,71], turquoise: [64,224,208], violet: [238,130,238], wheat: [245,222,179], white: [255,255,255], whitesmoke: [245,245,245], yellow: [255,255,0]};
-    const DefaultColors = {black: [NamedColors.black, 1], white: [NamedColors.white, 1], transparent: [NamedColors.black, 0]};
+    const black = useCmyk ? [0, 0, 0, 100] : NamedColors.black,
+          white = useCmyk ? [0, 0, 0, 0] : NamedColors.white;
+    const DefaultColors = {black: [black, 1], white: [white, 1], transparent: [black, 0]};
     const Entities = {quot: 34, amp: 38, lt: 60, gt: 62, apos: 39, OElig: 338, oelig: 339, Scaron: 352, scaron: 353, Yuml: 376, circ: 710, tilde: 732, ensp: 8194, emsp: 8195, thinsp: 8201, zwnj: 8204, zwj: 8205, lrm: 8206, rlm: 8207, ndash: 8211, mdash: 8212, lsquo: 8216, rsquo: 8217, sbquo: 8218, ldquo: 8220, rdquo: 8221, bdquo: 8222, dagger: 8224, Dagger: 8225, permil: 8240, lsaquo: 8249,
       rsaquo: 8250, euro: 8364, nbsp: 160, iexcl: 161, cent: 162, pound: 163, curren: 164, yen: 165, brvbar: 166, sect: 167, uml: 168, copy: 169, ordf: 170, laquo: 171, not: 172, shy: 173, reg: 174, macr: 175, deg: 176, plusmn: 177, sup2: 178, sup3: 179, acute: 180, micro: 181, para: 182, middot: 183, cedil: 184, sup1: 185, ordm: 186, raquo: 187, frac14: 188, frac12: 189, frac34: 190,
       iquest: 191, Agrave: 192, Aacute: 193, Acirc: 194, Atilde: 195, Auml: 196, Aring: 197, AElig: 198, Ccedil: 199, Egrave: 200, Eacute: 201, Ecirc: 202, Euml: 203, Igrave: 204, Iacute: 205, Icirc: 206, Iuml: 207, ETH: 208, Ntilde: 209, Ograve: 210, Oacute: 211, Ocirc: 212, Otilde: 213, Ouml: 214, times: 215, Oslash: 216, Ugrave: 217, Uacute: 218, Ucirc: 219, Uuml: 220, Yacute: 221,
@@ -57,6 +62,11 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       'marker-mid':         {inherit: true, initial: 'none'},
       'marker-end':         {inherit: true, initial: 'none'},
       'opacity':            {inherit: false, initial: 1},
+      'mix-blend-mode':      {inherit: false, initial: 'Normal', values: {
+        __proto__: null, normal: 'Normal', multiply: 'Multiply', screen: 'Screen', overlay: 'Overlay', darken: 'Darken', lighten: 'Lighten',
+        'color-dodge': 'ColorDodge', 'color-burn': 'ColorBurn', 'hard-light': 'HardLight', 'soft-light': 'SoftLight',
+        difference: 'Difference', exclusion: 'Exclusion', hue: 'Hue', saturation: 'Saturation', color: 'Color', luminosity: 'Luminosity'
+      }},
       'transform':          {inherit: false, initial: [1, 0, 0, 1, 0, 0]},
       'transform-origin':   {inherit: false, initial: [0, 0]},
       'display':            {inherit: false, initial: 'inline', values: {'none':'none', 'inline':'inline', 'block':'inline'}},
@@ -66,7 +76,7 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       'vector-effect':      {inherit: true, initial: 'none', values: {'none':'none', 'non-scaling-stroke':'non-scaling-stroke'}}
     };
 
-    function docBeginGroup(bbox) {
+    function docBeginGroup(bbox, isSoftMask) {
       let group = new (function PDFGroup() {})();
       group.name = 'G' + (doc._groupCount = (doc._groupCount || 0) + 1);
       group.resources = doc.ref();
@@ -75,7 +85,7 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
         Subtype: 'Form',
         FormType: 1,
         BBox: bbox,
-        Group: {S: 'Transparency', CS: 'DeviceRGB', I: true, K: false},
+        Group: {S: 'Transparency', CS: useCmyk && !isSoftMask ? 'DeviceCMYK' : 'DeviceRGB', I: true, K: false},
         Resources: group.resources
       });
       group.xobj.write('');
@@ -86,7 +96,7 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       doc.page = {
         width: doc.page.width, height: doc.page.height,
         write: function(data) {group.xobj.write(data);},
-        fonts: {}, xobjects: {}, ext_gstates: {}, patterns: {}
+        fonts: {}, xobjects: {}, ext_gstates: {}, patterns: {}, colorSpaces: {}
       };
       return group;
     }
@@ -96,12 +106,22 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       if (Object.keys(doc.page.xobjects).length) {group.resources.data.XObject = doc.page.xobjects;}
       if (Object.keys(doc.page.ext_gstates).length) {group.resources.data.ExtGState = doc.page.ext_gstates;}
       if (Object.keys(doc.page.patterns).length) {group.resources.data.Pattern = doc.page.patterns;}
+      if (Object.keys(doc.page.colorSpaces).length) {group.resources.data.ColorSpace = doc.page.colorSpaces;}
       group.resources.end();
       group.xobj.end();
       doc._ctm = group.savedMatrix;
       doc.page = group.savedPage;
     }
-    function docInsertGroup(group) {
+    function docInsertGroup(group, blendMode) {
+      if (blendMode && blendMode !== 'Normal') {
+        const name = 'BM' + blendMode;
+        if (!doc.page.ext_gstates[name]) {
+          const state = doc.ref({Type: 'ExtGState', BM: blendMode});
+          state.end();
+          doc.page.ext_gstates[name] = state;
+        }
+        doc.addContent('/' + name + ' gs');
+      }
       doc.page.xobjects[group.name] = group.xobj;
       doc.addContent('/' + group.name + ' Do');
     }
@@ -470,6 +490,20 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
         else {return mt;}
       }));
     }
+    function rgbToCmyk([r, g, b]) {
+      const max = Math.max(r, g, b);
+      if (max === 0) {return [0, 0, 0, 100];}
+      return [(1 - r / max) * 100, (1 - g / max) * 100, (1 - b / max) * 100, (1 - max / 255) * 100];
+    }
+    function cmykToRgb([c, m, y, k]) {
+      const scale = 255 * (1 - k / 100);
+      return [(1 - c / 100) * scale, (1 - m / 100) * scale, (1 - y / 100) * scale];
+    }
+    function getSpotColor(name) {
+      if (typeof name === 'string' && doc.spotColors && Object.prototype.hasOwnProperty.call(doc.spotColors, name)) {
+        return doc.spotColors[name];
+      }
+    }
     function parseColor(raw) {
       /**
        * Converts an HSL color value to RGB. Conversion formula
@@ -508,8 +542,8 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       }
       let temp, result;
       raw = (raw || '').trim();
-      if (temp = NamedColors[raw]) {
-        result = [temp.slice(), 1];
+      if (Object.prototype.hasOwnProperty.call(NamedColors, raw)) {
+        result = [useCmyk ? rgbToCmyk(NamedColors[raw]) : NamedColors[raw].slice(), 1];
       } else if (temp = raw.match(/^cmyk\(\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9.]+)\s*\)$/i)) {
         temp[1] = parseInt(temp[1]); temp[2] = parseInt(temp[2]); temp[3] = parseInt(temp[3]); temp[4] = parseFloat(temp[4]);
         if (temp[1] <= 100 && temp[2] <= 100 && temp[3] <= 100 && temp[4] <= 100) {
@@ -544,6 +578,8 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
         result = [[parseInt(temp[1], 16), parseInt(temp[2], 16), parseInt(temp[3], 16)], 1];
       } else if (temp = raw.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i)) {
         result = [[0x11 * parseInt(temp[1], 16), 0x11 * parseInt(temp[2], 16), 0x11 * parseInt(temp[3], 16)], 1];
+      } else if (!raw.startsWith('url(') && getSpotColor(raw)) {
+        result = [raw, 1];
       }
       return colorCallback ? colorCallback(result, raw) : result;
     }
@@ -551,6 +587,11 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       let newColor = color[0].slice(),
           newOpacity = color[1] * opacity;
       if (isMask) {
+        const spotColor = getSpotColor(newColor);
+        if (spotColor || (Array.isArray(newColor) && newColor.length === 4)) {
+          return [cmykToRgb(spotColor ? spotColor.values : newColor).map(channel => channel * newOpacity), 1];
+        }
+        if (typeof newColor === 'string') {return [newColor, newOpacity];}
         for (let i = 0; i < color.length; i++) {
           newColor[i] *= newOpacity;
         }
@@ -1497,9 +1538,9 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
                   result = this.get('color');
                 } else if (parsed = parseColor(value)) {
                   return parsed;
-                } else if (parsed = (value || '').split(' ')) {
-                  let object = this.resolveUrl(parsed[0]),
-                      fallbackColor = parseColor(parsed[1]);
+                } else if (parsed = value.match(/^(url\([^)]*\)|\S+)(?:\s+([\s\S]*))?$/)) {
+                  let object = this.resolveUrl(parsed[1]),
+                      fallbackColor = parseColor(parsed[2]);
                   if (object == null) {
                     result = fallbackColor;
                   } else if (object.nodeName === 'linearGradient' || object.nodeName === 'radialGradient') {
@@ -1683,15 +1724,16 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
         if (this.link && !isClip && !isMask) {this.addLink();}
         let clipped = this.clip(),
             masked = this.mask(),
+            blendMode = this.get('mix-blend-mode'),
             group;
-        if ((this.get('opacity') < 1 || clipped || masked) && !isClip) {
+        if ((this.get('opacity') < 1 || clipped || masked || blendMode !== 'Normal') && !isClip) {
           group = docBeginGroup(getPageBBox());
         }
         this.drawChildren(isClip, isMask);
         if (group) {
           docEndGroup(group);
           doc.fillOpacity(this.get('opacity'));
-          docInsertGroup(group);
+          docInsertGroup(group, blendMode);
         }
       };
     };
@@ -2033,22 +2075,29 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
           } else {
             grad = doc.radialGradient(x1, y1, 0, x2, y2, r2 + nAfter * r2);
           }
+          const stopColors = children.map(child => {
+            const color = child.get('stop-color');
+            const [channels, alpha] = opacityToColor(color === 'none' ? DefaultColors.transparent : color, child.get('stop-opacity') * gOpacity, isMask);
+            const spotColor = getSpotColor(channels);
+            return [spotColor ? spotColor.values : channels, alpha];
+          });
+          const isCmyk = stopColors.some(([color]) => Array.isArray(color) && color.length === 4);
+          if (isCmyk) {grad._colorSpace = 'DeviceCMYK';} // PDFKit versions before #763 need this set explicitly.
           for (let n = 0; n < nTotal; n++) {
             let offset = 0,
                 inOrder = (spread !== 'reflect' || (n - nBefore) % 2 === 0);
             for (let i = 0; i < children.length; i++) {
-              let child = children[inOrder ? i : children.length - 1 - i],
-                  stopColor = child.get('stop-color');
-              if (stopColor === 'none') {stopColor = DefaultColors.transparent;}
-              stopColor = opacityToColor(stopColor, child.get('stop-opacity') * gOpacity, isMask);
+              const index = inOrder ? i : children.length - 1 - i;
+              const child = children[index];
+              let [color, alpha] = stopColors[index];
+              if (isCmyk && Array.isArray(color) && color.length === 3) {color = rgbToCmyk(color);}
               offset = Math.max(offset, inOrder ? child.getPercent('offset', 0) : 1 - child.getPercent('offset', 0));
-              if (i === 0 && stopColor[0].length === 4) {grad._colorSpace = 'DeviceCMYK';} // Fix until PR #763 is merged into PDFKit
               if (i === 0 && offset > 0) {
-                grad.stop((n + 0) / nTotal, stopColor[0], stopColor[1]);
+                grad.stop((n + 0) / nTotal, color, alpha);
               }
-              grad.stop((n + offset) / (nAfter + nBefore + 1), stopColor[0], stopColor[1]);
+              grad.stop((n + offset) / (nAfter + nBefore + 1), color, alpha);
               if (i === children.length - 1 && offset < 1) {
-                grad.stop((n + 1) / nTotal, stopColor[0], stopColor[1]);
+                grad.stop((n + 1) / nTotal, color, alpha);
               }
             }
           }
@@ -2320,7 +2369,7 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
     var SvgElemClipPath = function(obj, inherits) {
       SvgElemHasChildren.call(this, obj, inherits);
       this.useMask = function(bBox) {
-        let group = docBeginGroup(getPageBBox());
+        let group = docBeginGroup(getPageBBox(), true);
         doc.save();
         this.transform();
         if (this.attr('clipPathUnits') === 'objectBoundingBox') {
@@ -2337,7 +2386,7 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
     var SvgElemMask = function(obj, inherits) {
       SvgElemHasChildren.call(this, obj, inherits);
       this.useMask = function(bBox) {
-        let group = docBeginGroup(getPageBBox());
+        let group = docBeginGroup(getPageBBox(), true);
         doc.save();
         let x, y, w, h;
         if (this.attr('maskUnits') === 'userSpaceOnUse') {
@@ -2726,7 +2775,6 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       };
     };
 
-    options = options || {};
     var pxToPt = options.assumePt ? 1 : (72/96), // 1px = 72/96pt, but only if assumePt is false
         viewportWidth = (options.width || doc.page.width) / pxToPt,
         viewportHeight = (options.height || doc.page.height) / pxToPt,
@@ -2819,8 +2867,10 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
     } else {
       for (let color in DefaultColors) {
         let newColor = colorCallback(DefaultColors[color]);
-        DefaultColors[color][0] = newColor[0];
-        DefaultColors[color][1] = newColor[1];
+        if (newColor) {
+          DefaultColors[color][0] = newColor[0];
+          DefaultColors[color][1] = newColor[1];
+        }
       }
     }
     if (typeof documentCallback !== 'function') {

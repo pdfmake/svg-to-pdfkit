@@ -16,7 +16,7 @@ declare function SVGtoPDF(
     options: SVGtoPDF.Options,
 ): void
 declare namespace SVGtoPDF {
-    export type Color = [[number, number, number], number]
+    export type Color = [[number, number, number] | [number, number, number, number] | string, number]
     export interface Options {
         // initial viewport width, by default it's the page width
         width?: number
@@ -47,7 +47,10 @@ declare namespace SVGtoPDF {
         ) => SVGElement | string | (SVGElement | string)[]
 
         // function called to get color, making mapping to CMYK possible
-        colorCallback?: (color: Color) => Color
+        colorCallback?: (color: Color | undefined, raw?: string) => Color | undefined
+
+        // convert named colors to CMYK (default = false)
+        cmyk?: boolean
 
         // function called when there is a warning
         warningCallback?: (warning: string) => void

@@ -6,6 +6,7 @@
 - Added support for `orient="auto-start-reverse"` on SVG markers
 - Fixed inline `style` precedence over stylesheet rules
 - Added support for SVG `transform-origin`
+- Added support for skipping `DOCTYPE` declarations with an internal DTD subset
 
 ## 0.2.0 - 2026-11-13
 

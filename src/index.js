@@ -442,7 +442,7 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
           return new SvgNode(null, 8, temp, error);
         } else if (temp = parser.match(/^<\?[\s\S]*?\?>/)) { // Processing instructions
           return new SvgNode(null, 7, temp, error);
-        } else if (temp = parser.match(/^<!DOCTYPE\s*([\s\S]*?)>/)) { // Doctype
+        } else if (temp = parser.matchDoctype()) {
           return new SvgNode(null, 10, temp, error);
         } else if (temp = parser.match(/^<!\[CDATA\[([\s\S]*?)\]\]>/, true)) { // Cdata node
           return new SvgNode('#cdata-section', 4, temp[1], error);
@@ -877,6 +877,26 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
         if (!temp || temp.index !== 0) {return;}
         str = str.substring(temp[0].length);
         return (all ? temp : temp[0]);
+      };
+      this.matchDoctype = function() {
+        const opening = /^<!DOCTYPE\s+/.exec(str);
+        if (!opening) {return;}
+        // Match quoted values, comments and processing instructions before individual delimiters.
+        const tokens = /"[^"]*"|'[^']*'|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!--|<\?|["'[\]<>]/g;
+        tokens.lastIndex = opening[0].length;
+        let inSubset = false;
+        for (let match; (match = tokens.exec(str));) {
+          const token = match[0];
+          if (token === '[' || token === ']') {
+            inSubset = token === '[';
+          } else if (!inSubset && token === '>') {
+            const declaration = str.slice(0, tokens.lastIndex);
+            str = str.slice(tokens.lastIndex);
+            return declaration;
+          } else if (token === '"' || token === "'" || token === '<!--' || token === '<?' || (!inSubset && token[0] === '<')) {
+            return;
+          }
+        }
       };
       this.matchSeparator = function() {
         return this.match(/^(?:\s*,\s*|\s*|)/);

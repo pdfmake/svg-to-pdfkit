@@ -694,11 +694,14 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
           result = multiplyMatrix(result, [1, 0, 0, 1, x, y]);
           continue;
         }
-        let nums = [], parser2 = new StringParser(temp[2].trim()), temp2;
+        const args = temp[2].trim(), isTranslate = func === 'translate';
+        let nums = [], parser2 = new StringParser(args), temp2;
         while (temp2 = parser2.matchNumber()) {
           nums.push(Number(temp2));
-          parser2.matchSeparator();
+          if (isTranslate) {parser2.match(/^px/i);}
+          if (!parser2.matchSeparator() && isTranslate) {break;}
         }
+        if (isTranslate && (args.endsWith(',') || parser2.matchAll() || !nums.every(Number.isFinite))) {return;}
         if (func === 'matrix' && nums.length === 6) {
           result = multiplyMatrix(result, [nums[0], nums[1], nums[2], nums[3], nums[4], nums[5]]);
         } else if (func === 'translate' && nums.length === 2) {

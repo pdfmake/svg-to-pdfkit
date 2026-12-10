@@ -6,6 +6,7 @@
 - Added support for `orient="auto-start-reverse"` on SVG markers
 - Added support for SVG `transform-origin`
 - Added support for planar `translate3d(x, y, 0)` transforms
+- Added support for `px` units in 2D `translate()` transforms
 - Added support for skipping `DOCTYPE` declarations with an internal DTD subset
 - Added support for registered PDFKit spot colors
 - Added a `cmyk` option to convert named colors to CMYK

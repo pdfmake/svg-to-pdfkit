@@ -1,4 +1,16 @@
 var Tests2 = [
+  {name: 'additional-test-issue-186.svg', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+  <defs>
+    <linearGradient id="alpha">
+      <stop stop-color="#00F0"/>
+      <stop offset="1" stop-color="#0000FFFF" stop-opacity="0.75"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="460" height="140" fill="#ddd"/>
+  <rect x="20" y="20" width="120" height="120" fill="#ff000080"/>
+  <rect x="180" y="20" width="120" height="120" fill="#0F0A" fill-opacity="0.75" stroke="#0000FF80" stroke-width="8"/>
+  <rect x="340" y="20" width="120" height="120" fill="url(#alpha)"/>
+</svg>`},
   {name: 'additional-test-issue-152.svg', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
   <defs>
     <linearGradient id="MixedCase">

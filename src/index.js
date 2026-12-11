@@ -119,10 +119,12 @@ export function SVGtoPDF(doc, svg, x, y, options) {
         if (temp[1] <= 360 && temp[3] <= 100 && temp[4] <= 100 && temp[5] <= 1) {
           result = [hslToRgb(temp[1]/360, temp[3]/100, temp[4]/100), temp[5]];
         }
-      } else if (temp = raw.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i)) {
-        result = [[parseInt(temp[1], 16), parseInt(temp[2], 16), parseInt(temp[3], 16)], 1];
-      } else if (temp = raw.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i)) {
-        result = [[0x11 * parseInt(temp[1], 16), 0x11 * parseInt(temp[2], 16), 0x11 * parseInt(temp[3], 16)], 1];
+      } else if (temp = raw.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})?$/i)) {
+        const opacity = temp[4] === undefined ? 1 : parseInt(temp[4], 16) / 255;
+        result = [[parseInt(temp[1], 16), parseInt(temp[2], 16), parseInt(temp[3], 16)], opacity];
+      } else if (temp = raw.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])([0-9a-f])?$/i)) {
+        const opacity = temp[4] === undefined ? 1 : parseInt(temp[4], 16) / 15;
+        result = [[0x11 * parseInt(temp[1], 16), 0x11 * parseInt(temp[2], 16), 0x11 * parseInt(temp[3], 16)], opacity];
       } else if (!raw.startsWith('url(') && getSpotColor(raw)) {
         result = [raw, 1];
       }

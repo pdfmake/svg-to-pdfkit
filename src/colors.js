@@ -153,3 +153,153 @@ export function createDefaultColors() {
   const white = NamedColors.white.slice();
   return { black: [black, 1], white: [white, 1], transparent: [black, 0] };
 }
+
+export function rgbToCmyk([r, g, b]) {
+  const max = Math.max(r, g, b);
+  if (max === 0) {
+    return [0, 0, 0, 100];
+  }
+  return [(1 - r / max) * 100, (1 - g / max) * 100, (1 - b / max) * 100, (1 - max / 255) * 100];
+}
+
+function cmykToRgb([c, m, y, k]) {
+  const scale = 255 * (1 - k / 100);
+  return [(1 - c / 100) * scale, (1 - m / 100) * scale, (1 - y / 100) * scale];
+}
+
+export function createColorResolver(doc, useCmyk) {
+  const defaultColors = createDefaultColors();
+  const defaultRgb = { black: defaultColors.black[0], white: defaultColors.white[0] };
+  if (useCmyk) {
+    const black = rgbToCmyk(defaultRgb.black);
+    defaultColors.black[0] = black;
+    defaultColors.white[0] = rgbToCmyk(defaultRgb.white);
+    defaultColors.transparent[0] = black;
+  }
+  let colorCallback;
+
+  function setColorCallback(callback) {
+    colorCallback = typeof callback === 'function' ? callback : null;
+    if (colorCallback) {
+      for (const color in defaultColors) {
+        const newColor = colorCallback(defaultColors[color]);
+        if (newColor) {
+          defaultColors[color][0] = newColor[0];
+          defaultColors[color][1] = newColor[1];
+        }
+      }
+    }
+  }
+
+  function getSpotColor(name) {
+    if (typeof name === 'string' && doc.spotColors && Object.prototype.hasOwnProperty.call(doc.spotColors, name)) {
+      return doc.spotColors[name];
+    }
+  }
+
+  function parseColor(raw) {
+    /**
+     * Converts an HSL color value to RGB. Conversion formula
+     * adapted from https://en.wikipedia.org/wiki/HSL_color_space.
+     * Assumes h, s, and l are contained in the set [0, 1] and
+     * returns r, g, and b in the set [0, 255].
+     *
+     * @param   {number}  h       The hue
+     * @param   {number}  s       The saturation
+     * @param   {number}  l       The lightness
+     * @return  {Array}           The RGB representation
+     */
+    function hslToRgb(h, s, l) {
+      let r, g, b;
+
+      if (s === 0) {
+        r = g = b = l; // achromatic
+      } else {
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        r = hueToRgb(p, q, h + 1 / 3);
+        g = hueToRgb(p, q, h);
+        b = hueToRgb(p, q, h - 1 / 3);
+      }
+
+      return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+    }
+
+    function hueToRgb(p, q, t) {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    }
+    let temp, result;
+    raw = (raw || '').trim();
+    const name = raw.replace(/[A-Z]/g, letter => letter.toLowerCase());
+    if (Object.prototype.hasOwnProperty.call(NamedColors, name) && (name === raw || !getSpotColor(raw))) {
+      const rgb = defaultRgb[name] || NamedColors[name];
+      result = [useCmyk ? rgbToCmyk(rgb) : rgb.slice(), 1];
+    } else if (temp = raw.match(/^cmyk\(\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9.]+)\s*\)$/i)) {
+      temp[1] = parseInt(temp[1]); temp[2] = parseInt(temp[2]); temp[3] = parseInt(temp[3]); temp[4] = parseFloat(temp[4]);
+      if (temp[1] <= 100 && temp[2] <= 100 && temp[3] <= 100 && temp[4] <= 100) {
+        result = [temp.slice(1, 5), 1];
+      }
+    } else if (temp = raw.match(/^rgba\(\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9.]+)\s*\)$/i)) {
+      temp[1] = parseInt(temp[1]); temp[2] = parseInt(temp[2]); temp[3] = parseInt(temp[3]); temp[4] = parseFloat(temp[4]);
+      if (temp[1] < 256 && temp[2] < 256 && temp[3] < 256 && temp[4] <= 1) {
+        result = [temp.slice(1, 4), temp[4]];
+      }
+    } else if (temp = raw.match(/^rgb\(\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9]+)\s*\)$/i)) {
+      temp[1] = parseInt(temp[1]); temp[2] = parseInt(temp[2]); temp[3] = parseInt(temp[3]);
+      if (temp[1] < 256 && temp[2] < 256 && temp[3] < 256) {
+        result = [temp.slice(1, 4), 1];
+      }
+    } else if (temp = raw.match(/^rgb\(\s*([0-9.]+)%\s*,\s*([0-9.]+)%\s*,\s*([0-9.]+)%\s*\)$/i)) {
+      temp[1] = 2.55 * parseFloat(temp[1]); temp[2] = 2.55 * parseFloat(temp[2]); temp[3] = 2.55 * parseFloat(temp[3]);
+      if (temp[1] < 256 && temp[2] < 256 && temp[3] < 256) {
+        result = [temp.slice(1, 4), 1];
+      }
+    } else if (temp = raw.match(/^hsl\(\s*([0-9.]+)(deg)?\s*,\s*([0-9.]+)%\s*,\s*([0-9.]+)%\s*\)$/i)) {
+      temp[1] = parseFloat(temp[1]); temp[3] = parseFloat(temp[3]); temp[4] = parseFloat(temp[4]);
+      if (temp[1] <= 360 && temp[3] <= 100 && temp[4] <= 100) {
+        result = [hslToRgb(temp[1] / 360, temp[3] / 100, temp[4] / 100), 1];
+      }
+    } else if (temp = raw.match(/^hsla\(\s*([0-9.]+)(deg)?\s*,\s*([0-9.]+)%\s*,\s*([0-9.]+)%\s*,\s*([0-9.]+)\s*\)$/i)) {
+      temp[1] = parseFloat(temp[1]); temp[3] = parseFloat(temp[3]); temp[4] = parseFloat(temp[4]); temp[5] = parseFloat(temp[5]);
+      if (temp[1] <= 360 && temp[3] <= 100 && temp[4] <= 100 && temp[5] <= 1) {
+        result = [hslToRgb(temp[1] / 360, temp[3] / 100, temp[4] / 100), temp[5]];
+      }
+    } else if (temp = raw.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})?$/i)) {
+      const opacity = temp[4] === undefined ? 1 : parseInt(temp[4], 16) / 255;
+      result = [[parseInt(temp[1], 16), parseInt(temp[2], 16), parseInt(temp[3], 16)], opacity];
+    } else if (temp = raw.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])([0-9a-f])?$/i)) {
+      const opacity = temp[4] === undefined ? 1 : parseInt(temp[4], 16) / 15;
+      result = [[0x11 * parseInt(temp[1], 16), 0x11 * parseInt(temp[2], 16), 0x11 * parseInt(temp[3], 16)], opacity];
+    } else if (!raw.startsWith('url(') && getSpotColor(raw)) {
+      result = [raw, 1];
+    }
+    return colorCallback ? colorCallback(result, raw) : result;
+  }
+
+  function opacityToColor(color, opacity, isMask) {
+    let newColor = color[0].slice(),
+      newOpacity = color[1] * opacity;
+    if (isMask === 'Luminosity') {
+      const spotColor = getSpotColor(newColor);
+      if (spotColor || (Array.isArray(newColor) && newColor.length === 4)) {
+        return [cmykToRgb(spotColor ? spotColor.values : newColor).map(channel => channel * newOpacity), 1];
+      }
+      if (typeof newColor === 'string') {
+        return [newColor, newOpacity];
+      }
+      for (let i = 0; i < color.length; i++) {
+        newColor[i] *= newOpacity;
+      }
+      return [newColor, 1];
+    } else {
+      return [newColor, newOpacity];
+    }
+  }
+
+  return { defaultColors, getSpotColor, parseColor, opacityToColor, setColorCallback };
+}

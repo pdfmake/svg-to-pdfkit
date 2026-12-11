@@ -95,9 +95,15 @@ function BezierSegment(p1x, p1y, c1x, c1y, c2x, c2y, p2x, p2y, precision) {
     return [minX, minY, maxX, maxY];
   };
   this.getPointAtLength = function (l) {
-    if (isEqual(l, 0)) { return this.startPoint; }
-    if (isEqual(l, this.totalLength)) { return this.endPoint; }
-    if (l < 0 || l > this.totalLength) { return; }
+    if (isEqual(l, 0)) {
+      return this.startPoint;
+    }
+    if (isEqual(l, this.totalLength)) {
+      return this.endPoint;
+    }
+    if (l < 0 || l > this.totalLength) {
+      return;
+    }
     for (let i = 1; i <= divisions; i++) {
       let l1 = lengthMap[i - 1], l2 = lengthMap[i];
       if (l1 <= l && l <= l2) {

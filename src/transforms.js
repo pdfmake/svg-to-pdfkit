@@ -48,14 +48,18 @@ export function parseTransform(v) {
     parser.matchSeparator();
     if (func.toLowerCase() === 'translate3d') {
       const args = temp[2].split(',');
-      if (args.length !== 3) { return; }
+      if (args.length !== 3) {
+        return;
+      }
       const [x, y, z] = args.map(arg => {
         const coordinate = new StringParser(arg.trim());
         const number = coordinate.matchNumber();
         coordinate.match(/^px/i);
         return coordinate.matchAll() ? NaN : Number(number);
       });
-      if (!Number.isFinite(x) || !Number.isFinite(y) || z !== 0) { return; }
+      if (!Number.isFinite(x) || !Number.isFinite(y) || z !== 0) {
+        return;
+      }
       result = multiplyMatrix(result, [1, 0, 0, 1, x, y]);
       continue;
     }
@@ -66,7 +70,9 @@ export function parseTransform(v) {
       if (isTranslate) { parser2.match(/^px/i); }
       if (!parser2.matchSeparator() && isTranslate) { break; }
     }
-    if (isTranslate && (args.endsWith(',') || parser2.matchAll() || !nums.every(Number.isFinite))) { return; }
+    if (isTranslate && (args.endsWith(',') || parser2.matchAll() || !nums.every(Number.isFinite))) {
+      return;
+    }
     if (func === 'matrix' && nums.length === 6) {
       result = multiplyMatrix(result, [nums[0], nums[1], nums[2], nums[3], nums[4], nums[5]]);
     } else if (func === 'translate' && nums.length === 2) {

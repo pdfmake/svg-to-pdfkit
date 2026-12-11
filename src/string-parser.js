@@ -1,7 +1,9 @@
 export function StringParser(str) {
   this.match = function (exp, all) {
     let temp = str.match(exp);
-    if (!temp || temp.index !== 0) { return; }
+    if (!temp || temp.index !== 0) {
+      return;
+    }
     str = str.substring(temp[0].length);
     return (all ? temp : temp[0]);
   };

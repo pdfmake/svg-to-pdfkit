@@ -1,4 +1,7 @@
 var PreviousResults = {
+  "additional-test-issue-134.svg": 0,
+  "additional-test-issue-186.svg": 0,
+  "additional-test-issue-152.svg": 0,
   "additional-test-01.svg": 0.16,
   "additional-test-02.svg": 2.19,
   "additional-test-03.svg": 0.14,

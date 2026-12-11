@@ -1,4 +1,21 @@
 var Tests2 = [
+  {name: 'additional-test-issue-134.svg', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+  <defs>
+    <mask id="half" maskUnits="objectBoundingBox" x="0%" y="0%" width="50%" height="100%">
+      <rect width="100%" height="100%" fill="white"/>
+    </mask>
+    <mask id="inset" maskUnits="userSpaceOnUse" maskContentUnits="objectBoundingBox" x="200" y="40" width="80" height="80">
+      <rect width="1" height="1" fill="white"/>
+    </mask>
+    <mask id="alpha" mask-type="alpha" maskContentUnits="objectBoundingBox" x="25%" y="25%" width="50%" height="50%">
+      <rect width="1" height="1" fill="black"/>
+    </mask>
+  </defs>
+  <rect x="20" y="20" width="120" height="120" fill="red"/>
+  <rect x="20" y="20" width="120" height="120" fill="blue" mask="url(#half)"/>
+  <rect x="180" y="20" width="120" height="120" fill="green" mask="url(#inset)"/>
+  <rect x="340" y="20" width="120" height="120" fill="orange" mask="url(#alpha)"/>
+</svg>`},
   {name: 'additional-test-issue-186.svg', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
   <defs>
     <linearGradient id="alpha">

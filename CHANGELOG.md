@@ -16,6 +16,7 @@
 - Added support for `mask-type="alpha"` on SVG masks
 - Fixed inline `style` precedence over stylesheet rules
 - Fixed case-sensitive parsing of named colors
+- Fixed clipping to SVG mask regions in both `objectBoundingBox` and `userSpaceOnUse` units
 
 ## 0.2.0 - 2026-11-13
 

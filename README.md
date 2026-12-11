@@ -36,32 +36,75 @@ doc.addSVG(svg, x, y, options);
 
 ## Parameters
 
-    doc [PDFDocument] = the PDF document created with PDFKit
-    svg [SVGElement or string] = the SVG object or XML code
-    x, y [number] = the position where the SVG will be added
-    options [Object] = >
-      - width, height [number] = initial viewport, by default it's the page dimensions
-      - preserveAspectRatio [string] = override alignment of the SVG content inside its viewport
-      - useCSS [boolean] = use the CSS styles computed by the browser (for SVGElement only)
-      - fontCallback [function] = function called to get the fonts, see source code
-      - imageCallback [function] = same as above for the images (for Node.js)
-      - documentCallback [function] = same as above for the external SVG documents
-      - colorCallback [function] = function called to get color, making mapping to CMYK possible
-      - cmyk [boolean] = convert named colors to CMYK (default = false)
-      - warningCallback [function] = function called when there is a warning
-      - assumePt [boolean] = assume that units are PDF points instead of SVG pixels
-      - precision [number] = precision factor for approximative calculations (default = 3)
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `doc` | `PDFDocument` | The PDF document created with PDFKit. |
+| `svg` | `SVGElement` or `string` | A DOM SVG element or a string containing SVG markup. |
+| `x`, `y` | `number` | SVG placement coordinates in PDF points. Each defaults to `0`. |
+| `options` | `object` | Optional [rendering options](#options). |
+
+## Options
+
+All options are optional.
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `width` | `number` | Initial viewport width in PDF points. Defaults to the page width. |
+| `height` | `number` | Initial viewport height in PDF points. Defaults to the page height. |
+| `preserveAspectRatio` | `string` | Overrides the SVG's `preserveAspectRatio` setting. |
+| `useCSS` | `boolean` | Uses computed CSS styles for a DOM `SVGElement` in a compatible browser. Defaults to `false`. |
+| `cmyk` | `boolean` | Converts named colors to CMYK. Defaults to `false`. |
+| `assumePt` | `boolean` | Treats SVG pixels as PDF points. Defaults to `false`, which uses 0.75 points per pixel. |
+| `precision` | `number` | Precision factor for approximate calculations. Defaults to `3`. |
+| [`fontCallback`](#fontcallback) | `function` | Resolves a font for SVG text. |
+| [`imageCallback`](#imagecallback) | `function` | Resolves an SVG image reference. |
+| [`documentCallback`](#documentcallback) | `function` | Supplies SVG documents for references to external elements. |
+| [`colorCallback`](#colorcallback) | `function` | Remaps parsed and built-in colors. |
+| [`warningCallback`](#warningcallback) | `function` | Handles conversion warnings. Defaults to `console.warn`. |
+
+## Callbacks
+
+SVGtoPDF calls these functions synchronously during conversion.
+
+### `fontCallback`
+
+`fontCallback(family, bold, italic, fontOptions)` returns a font name or path accepted by PDFKit.
+
+- `family` (`string`) is the requested SVG font family.
+- `bold` and `italic` (`boolean`) indicate the requested style.
+- `fontOptions` (`object`) has two boolean properties, `fauxBold` and `fauxItalic`, initially `false`. Set them to `true` to simulate bold or italic when returning a font without the requested style.
+
+### `imageCallback`
+
+`imageCallback(link)` receives the `<image>` element's `href` or `xlink:href` as a string, or `''` if neither is set. Return an image source accepted by PDFKit, such as a local file path in Node.js or a data URI. The default callback strips whitespace from the link.
+
+### `documentCallback`
+
+`documentCallback(file)` receives the part of the reference before `#`. For example, `icons.svg#check` passes `icons.svg`. If a local ID cannot be found, `file` can be `''` or `undefined`. Return SVG markup, a DOM `SVGElement`, or an array containing either. SVGtoPDF looks for the referenced ID in the returned SVGs.
+
+### `colorCallback`
+
+`colorCallback(color, raw)` returns the color to use. Return the input `color` to keep it.
+
+- `color` is `[value, opacity]` or `undefined` if the value could not be parsed as a color. `value` can be `[r, g, b]` (0–255), `[c, m, y, k]` (0–100), or the name of a registered spot color. `opacity` is a number from 0 to 1.
+- `raw` (`string` or `undefined`) is the trimmed SVG color value. SVGtoPDF omits it when passing the built-in black, white, and transparent colors.
+
+Returning `undefined` leaves a parsed SVG value unresolved or keeps the built-in color when `raw` is omitted.
+
+### `warningCallback`
+
+`warningCallback(warning)` receives the warning message as a string. SVGtoPDF ignores the return value.
 
 ## Spot colors
 
 Register a spot color with PDFKit before calling `SVGtoPDF`, then use its name in the SVG. For example, `doc.addSpotColor('Brand Orange', 0, 60, 100, 0)` makes `fill="Brand Orange"` available. Gradients with multiple stops use the spot color's CMYK equivalent.
 
 ## Fonts
-In the browser, it's easier to register fonts (<a href="https://github.com/foliojs/pdfkit/issues/623#issuecomment-284625259">see here how</a>) before calling SVGtoPDF. SVGtoPDF doesn't wait for font loading with asynchronous XMLHttpRequest.
+In the browser, load and register your fonts with PDFKit before calling `SVGtoPDF`.
 
 Make sure to name the fonts with the exact pattern 'MyFont', 'MyFont-Bold', 'MyFont-Italic', 'MyFont-BoldItalic' (case sensitive), if the font is named font-family="MyFont" in the svg. Missing Bold, Italic, BoldItalic fonts are simulated with stroke and skew angle.
 
-If your fonts don't follow this pattern, or you want to register fonts at the moment they are encountered in the svg, you can use a custom fontCallback function.
+If your fonts don't follow this pattern, or you want to register fonts at the moment they are encountered in the svg, you can use a custom [`fontCallback`](#fontcallback) function.
 
 ## Supported
  - shapes: rect, circle, path, ellipse, line, polyline, polygon

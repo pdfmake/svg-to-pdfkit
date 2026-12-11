@@ -3,34 +3,36 @@ import {
   inverseMatrix, multiplyMatrix, parseAspectRatio, parseTransform, transformPoint, validateMatrix, validateNumber
 } from '../transforms.js'
 
+function inheritPaintDefinition(element, obj, createDefinition) {
+  const ref = element.getUrl('href') || element.getUrl('xlink:href');
+  const definition = ref && ref.nodeName === obj.nodeName ? createDefinition(ref) : null;
+
+  const getAttribute = element.attr;
+  element.attr = function (key) {
+    const value = getAttribute.call(this, key);
+    if (value != null || key === 'href' || key === 'xlink:href') {
+      return value;
+    }
+    return definition ? definition.attr(key) : null;
+  };
+
+  const getChildren = element.getChildren;
+  element.getChildren = function () {
+    const children = getChildren.call(this);
+    if (children.length > 0) {
+      return children;
+    }
+    return definition ? definition.getChildren() : [];
+  };
+}
+
 export function createSvgPaintElements({ doc, pdfWriter, colorResolver, SvgElem, SvgElemHasChildren, warningCallback }) {
   const { docBeginGroup, docEndGroup, docCreatePattern } = pdfWriter;
   const { defaultColors, getSpotColor, opacityToColor } = colorResolver;
 
   function SvgElemPattern(obj, inherits, fallback) {
     SvgElemHasChildren.call(this, obj, inherits);
-    this.ref = (function () {
-      let ref = this.getUrl('href') || this.getUrl('xlink:href');
-      if (ref && ref.nodeName === obj.nodeName) {
-        return new SvgElemPattern(ref, inherits, fallback);
-      }
-    }).call(this);
-    let _attr = this.attr;
-    this.attr = function (key) {
-      let attr = _attr.call(this, key);
-      if (attr != null || key === 'href' || key === 'xlink:href') {
-        return attr;
-      }
-      return this.ref ? this.ref.attr(key) : null;
-    };
-    let _getChildren = this.getChildren;
-    this.getChildren = function () {
-      let children = _getChildren.call(this);
-      if (children.length > 0) {
-        return children;
-      }
-      return this.ref ? this.ref.getChildren() : [];
-    };
+    inheritPaintDefinition(this, obj, ref => new SvgElemPattern(ref, inherits, fallback));
     this.getPaint = function (bBox, gOpacity, isClip, isMask) {
       let bBoxUnitsPattern = (this.attr('patternUnits') !== 'userSpaceOnUse'),
         bBoxUnitsContent = (this.attr('patternContentUnits') === 'objectBoundingBox'),
@@ -85,28 +87,7 @@ export function createSvgPaintElements({ doc, pdfWriter, colorResolver, SvgElem,
   function SvgElemGradient(obj, inherits, fallback) {
     SvgElem.call(this, obj, inherits);
     this.allowedChildren = ['stop'];
-    this.ref = (function () {
-      let ref = this.getUrl('href') || this.getUrl('xlink:href');
-      if (ref && ref.nodeName === obj.nodeName) {
-        return new SvgElemGradient(ref, inherits, fallback);
-      }
-    }).call(this);
-    let _attr = this.attr;
-    this.attr = function (key) {
-      let attr = _attr.call(this, key);
-      if (attr != null || key === 'href' || key === 'xlink:href') {
-        return attr;
-      }
-      return this.ref ? this.ref.attr(key) : null;
-    };
-    let _getChildren = this.getChildren;
-    this.getChildren = function () {
-      let children = _getChildren.call(this);
-      if (children.length > 0) {
-        return children;
-      }
-      return this.ref ? this.ref.getChildren() : [];
-    };
+    inheritPaintDefinition(this, obj, ref => new SvgElemGradient(ref, inherits, fallback));
     this.getPaint = function (bBox, gOpacity, isClip, isMask) {
       let children = this.getChildren();
       if (children.length === 0) {

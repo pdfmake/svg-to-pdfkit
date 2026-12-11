@@ -85,8 +85,9 @@ export function SVGtoPDF(doc, svg, x, y, options) {
       }
       let temp, result;
       raw = (raw || '').trim();
-      if (Object.prototype.hasOwnProperty.call(NamedColors, raw)) {
-        const rgb = defaultRgb[raw] || NamedColors[raw];
+      const name = raw.replace(/[A-Z]/g, letter => letter.toLowerCase());
+      if (Object.prototype.hasOwnProperty.call(NamedColors, name) && (name === raw || !getSpotColor(raw))) {
+        const rgb = defaultRgb[name] || NamedColors[name];
         result = [useCmyk ? rgbToCmyk(rgb) : rgb.slice(), 1];
       } else if (temp = raw.match(/^cmyk\(\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9.]+)\s*\)$/i)) {
         temp[1] = parseInt(temp[1]); temp[2] = parseInt(temp[2]); temp[3] = parseInt(temp[3]); temp[4] = parseFloat(temp[4]);

@@ -14,6 +14,7 @@
 - Added support for `mix-blend-mode` on SVG groups
 - Added support for `mask-type="alpha"` on SVG masks
 - Fixed inline `style` precedence over stylesheet rules
+- Fixed case-sensitive parsing of named colors
 
 ## 0.2.0 - 2026-11-13
 

@@ -1,29 +1,29 @@
 In this folder you will find demo and test pages that use SVG-to-PDFKit:
 &nbsp; &nbsp; 
 
-- See the capabilities of SVG-to-PDFKit with some SVG samples : 
-<a href="https://alafr.github.io/SVG-to-PDFKit/examples/demo.htm" target="_blank">demo.htm</a>
-- Try the various options supported by SVG-to-PDFKit : 
-<a href="https://alafr.github.io/SVG-to-PDFKit/examples/options.htm" target="_blank">options.htm</a>
-- Run automatic tests to check for regressions (Chrome only) : 
-<a href="https://alafr.github.io/SVG-to-PDFKit/examples/tests.htm" target="_blank">tests.htm</a>
+- See the capabilities of SVG-to-PDFKit with some SVG samples: 
+demo.html
+- Try the various options supported by SVG-to-PDFKit: 
+options.html
+- Run automatic tests to check for regressions (Chrome only): 
+tests.html
 
 &nbsp; &nbsp;
 
 ### Tests
 Tests are SVG files downloaded from https://www.w3.org/Graphics/SVG/WG/wiki/Test_Suite_Overview and embeded into a javascript `tests1.js` file. Test files containing animations, filters, scripting, CSS styling or links have been removed, as these SVG features are out of this repository's scope. Other new tests are added in the `tests2.js` file.
 
-Each SVG file is converted into PDF with SVG-to-PDFKit and <a href="https://github.com/devongovett/pdfkit">PDFKit</a>, and the resulting PDF is rendered as an image with <a href="https://github.com/mozilla/pdf.js/">PDFjs</a>. The same SVG file is drawn into a canvas by the browser (it only works in Chrome). The two images are then compared with <a href="https://github.com/Huddle/Resemble.js/">Resemble.js</a>.
+Each SVG file is converted into PDF with SVG-to-PDFKit and <a href="https://github.com/foliojs/pdfkit">PDFKit</a>, and the resulting PDF is rendered as an image with <a href="https://github.com/mozilla/pdf.js/">PDFjs</a>. The same SVG file is drawn into a canvas by the browser (it only works in Chrome). The two images are then compared with [Pixelmatch](https://github.com/mapbox/pixelmatch).
 
-The percentage of difference computed by Resemble.js is not enough to determine if a test is passed or failed, but any change in the percentage after a commit needs manual verification.
+The percentage of difference computed by Pixelmatch is not enough to determine if a test is passed or failed, but any change in the percentage after a commit needs manual verification.
 
 #### Summary of test results
 
-|	Test result	|	Count	| % |
-|	---	|	---	|	---	|
-|	Failed tests	| 20 | 8.6% |
-| Passed tests | 214 | 91.4% |
-| **Total tests** | **234** |  |
+| Test result | Count | Share |
+| --- | ---: | ---: |
+| Failed tests | 20 | 8.5% |
+| Passed tests | 216 | 91.5% |
+| **Total tests** | **236** | **100.0%** |
 
 #### Failed tests because of bugs or missing features in SVG-to-PDFKit
 

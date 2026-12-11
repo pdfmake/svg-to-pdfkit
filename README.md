@@ -16,7 +16,11 @@ npm install @pdfmake/svg-to-pdfkit --save
 
 ## Use
 
+The package is published as an ES module.
+
 ```js
+import { SVGtoPDF } from '@pdfmake/svg-to-pdfkit';
+
 SVGtoPDF(doc, svg, x, y, options);
 ```
 

@@ -1,6 +1,4 @@
-var SVGtoPDF = function(doc, svg, x, y, options) {
-    "use strict";
-
+export function SVGtoPDF(doc, svg, x, y, options) {
     options = options || {};
     const useCmyk = options.cmyk === true;
 
@@ -2933,8 +2931,4 @@ var SVGtoPDF = function(doc, svg, x, y, options) {
       warningCallback('SVGtoPDF: the input does not look like a valid SVG');
     }
 
-};
-
-if (typeof module !== 'undefined' && module && typeof module.exports !== 'undefined') {
-  module.exports = SVGtoPDF;
 }

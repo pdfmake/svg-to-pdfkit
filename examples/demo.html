@@ -3,8 +3,9 @@
 <head>
   <title>SVG-to-PDFKit demo page</title>
   <script src="https://unpkg.com/pdfkit@latest/js/pdfkit.standalone.js"></script>
-  <script src="../src/index.js"></script>
-  <script>
+  <script type="module">
+import { SVGtoPDF } from '../src/index.js';
+
 function resetDefaultStyles(doc) {
   doc.fillColor('black')
      .fillOpacity(1)
@@ -45,6 +46,10 @@ function createPdf() {
   });
   doc.end();
 }
+
+window.addEventListener('load', createPdf);
+document.getElementById('svg-code').addEventListener('blur', createPdf);
+document.getElementById('use-css').addEventListener('change', createPdf);
   </script>
   <style>
 body               {margin:0;}
@@ -58,12 +63,12 @@ a                  {text-decoration:none; color:#66a8a8;}
 div#hidden-div     {display:none;}
   </style>
 </head>
-<body onload="createPdf()">
+<body>
   <div id="column-1">
     <h1><a href="https://github.com/alafr/SVG-to-PDFKit">SVG-to-PDFKit</a> demo page</h1>
     <form>
-      <textarea id="svg-code" onblur="createPdf()" placeholder="Paste svg code here, then click out of this textarea"></textarea>
-      <label><input id="use-css" type="checkbox" onchange="createPdf()"/> Insert the SVG in the document and use the computed style</label>
+      <textarea id="svg-code" placeholder="Paste svg code here, then click out of this textarea"></textarea>
+      <label><input id="use-css" type="checkbox"/> Insert the SVG in the document and use the computed style</label>
       <p>&nbsp;</p>
     </form>
 <!-- Beginning of example SVG files -->

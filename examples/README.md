@@ -1,14 +1,14 @@
-In this folder you will find demo and test pages that use SVG-to-PDFKit:
-&nbsp; &nbsp; 
+Run the Node.js static server from the repository root so the examples can load the ES module from `src/`.
 
-- See the capabilities of SVG-to-PDFKit with some SVG samples: 
-demo.html
-- Try the various options supported by SVG-to-PDFKit: 
-options.html
-- Run automatic tests to check for regressions (Chrome only): 
-tests.html
+```sh
+npx serve
+```
 
-&nbsp; &nbsp;
+Open the address printed by `serve` and append one of these paths.
+
+- `/examples/demo` shows SVG samples.
+- `/examples/options` lets you try the converter settings.
+- `/examples/tests` runs visual regression tests in Chrome.
 
 ### Tests
 Tests are SVG files downloaded from https://www.w3.org/Graphics/SVG/WG/wiki/Test_Suite_Overview and embeded into a javascript `tests1.js` file. Test files containing animations, filters, scripting, CSS styling or links have been removed, as these SVG features are out of this repository's scope. Other new tests are added in the `tests2.js` file.

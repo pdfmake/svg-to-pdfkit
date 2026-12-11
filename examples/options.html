@@ -3,8 +3,9 @@
 <head>
   <title>SVG-to-PDFKit options</title>
   <script src="https://unpkg.com/pdfkit@latest/js/pdfkit.standalone.js"></script>
-  <script src="../src/index.js"></script>
-  <script>
+  <script type="module">
+import { SVGtoPDF } from '../src/index.js';
+
 function createPdf() {
   let compress = (document.getElementById('compress').value === 'true'),
       pagewidth = parseFloat(document.getElementById('pagewidth').value),
@@ -65,6 +66,8 @@ function restoreParameters() {
     }
   }
 }
+window.addEventListener('load', restoreParameters);
+document.getElementById('convert').addEventListener('click', createPdf);
   </script>
   <style>
 html, body   {margin:0; padding:0;}
@@ -82,7 +85,7 @@ a   {text-decoration:none; color:#66a8a8;}
 div#hidden-div   {display:none;}
   </style>
 </head>
-<body onload="restoreParameters()">
+<body>
   <div id="column-1">
     <h1><a href="https://github.com/alafr/SVG-to-PDFKit">SVG-to-PDFKit</a> options</h1>
     <form>
@@ -148,7 +151,7 @@ div#hidden-div   {display:none;}
         </div>
         <div class="section">Debugging</div>
         <div class="element"><label><input type="checkbox" id="showViewport"/>Draw the viewport on the PDF</label></div>
-        <div class="section"><button type="button" onclick="createPdf()">Convert SVG to PDF</button></div>
+        <div class="section"><button id="convert" type="button">Convert SVG to PDF</button></div>
       </div>
     </form>
   </div>

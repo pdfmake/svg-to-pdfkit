@@ -3,13 +3,16 @@
 <head>
 <title>SVG-to-PDFKit test</title>
 <script src="https://unpkg.com/pdfkit@latest/js/pdfkit.standalone.js"></script>
-<script src="../src/index.js"></script>
 <script src="tests1.js"></script>
 <script src="tests2.js"></script>
 <script src="results.js"></script>
-<script>
+<script type="module">
+import { SVGtoPDF } from '../src/index.js';
+
 const pdfjsBaseUrl = 'https://unpkg.com/pdfjs-dist@latest/';
 var Tests = Tests2.concat(Tests1);
+const svgInput = document.getElementById('svg-input');
+const log = document.getElementById('Log');
 
 // To do: add in the subsetted font all the glyphs needed for the tests.
 function base64toBuffer(base64) {
@@ -39,8 +42,15 @@ function showHideUnchanged() {
 function automate(n) {
   var currentTest = Tests[n];
   if (!currentTest) {
-    document.getElementById('Log').innerHTML += '<p><a download="results.js" href="' + URL.createObjectURL(new Blob(['var PreviousResults = ' + JSON.stringify(testResults, null, 2) + ';'], {type : 'application/json'})) + '">Download results</a></p>';
-    document.getElementById('Log').innerHTML += '<p><a href="javascript:showHideUnchanged()">Show/hide unchanged</a></p>';
+    log.insertAdjacentHTML('beforeend', '<p><a download="results.js" href="' + URL.createObjectURL(new Blob(['var PreviousResults = ' + JSON.stringify(testResults, null, 2) + ';'], {type : 'application/json'})) + '">Download results</a></p>');
+    const toggleLink = document.createElement('a');
+    toggleLink.href = '#';
+    toggleLink.textContent = 'Show/hide unchanged';
+    toggleLink.addEventListener('click', event => {
+      event.preventDefault();
+      showHideUnchanged();
+    });
+    log.appendChild(document.createElement('p')).appendChild(toggleLink);
     return;
   }
   // Append the result after a each completed test
@@ -60,8 +70,19 @@ function automate(n) {
     if (classString !== 'ResultSame') {
       resultString += ', previously ' + (PreviousResults[currentTest.name] === 'Error' ? 'Error' : PreviousResults[currentTest.name] + '%');
     }
-    document.getElementById('Log').innerHTML += '<p class="' + classString + '"><a href="javascript:document.getElementById(\'svg-input\').value=Tests[' + n + '].svg; runTest(Tests[' + n + '].svg, Tests[' + n + '].name, defaultCallBack)">' + resultString + '</a></p>';
-    automate(++n);
+    const result = document.createElement('p');
+    result.className = classString;
+    const resultLink = document.createElement('a');
+    resultLink.href = '#';
+    resultLink.textContent = resultString;
+    resultLink.addEventListener('click', event => {
+      event.preventDefault();
+      svgInput.value = currentTest.svg;
+      runTest(currentTest.svg, currentTest.name, defaultCallBack);
+    });
+    result.appendChild(resultLink);
+    log.appendChild(result);
+    automate(n + 1);
   }
   runTest(currentTest.svg, currentTest.name, callback);
 }
@@ -169,6 +190,19 @@ function runTest(svg, name, callback) {
   runSvgToPdfKit();
   runNative();
 }
+
+function runInputTest() {
+  runTest(svgInput.value, 'textarea', defaultCallBack);
+}
+
+window.addEventListener('load', runInputTest);
+svgInput.addEventListener('blur', runInputTest);
+document.getElementById('run-all').addEventListener('click', event => {
+  event.preventDefault();
+  testResults = {};
+  log.replaceChildren();
+  automate(0);
+});
 </script>
 <style>
 body{margin:0;}
@@ -186,11 +220,11 @@ p,h2{margin:8px;}
 <style id="DynamicStyle">
 </style>
 </head>
-<body onload="runTest(document.getElementById('svg-input').value, 'textarea', defaultCallBack)">
+<body>
 <div id="col1">
 <h1><a href="https://github.com/alafr/SVG-to-PDFKit">SVG-to-PDFKit</a> test page</h1>
 <form>
-<textarea id="svg-input" onblur="runTest(document.getElementById('svg-input').value, 'textarea', defaultCallBack)" placeholder="Paste svg code here, then click out of this textarea">
+<textarea id="svg-input" placeholder="Paste svg code here, then click out of this textarea">
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
   <svg viewBox="0 0 200 100" preserveAspectRatio="none" >
     <rect height="100%" width="100%" fill="yellow"/>
@@ -204,7 +238,7 @@ p,h2{margin:8px;}
   </svg>
 </svg>
 </textarea>
-<h2><a href="javascript:TestResults={}; document.getElementById('Log').innerHTML=''; automate(0)">Run all tests</a></h2>
+<h2><a id="run-all" href="#">Run all tests</a></h2>
 </form>
 <span id="Log"></span>
 </div>

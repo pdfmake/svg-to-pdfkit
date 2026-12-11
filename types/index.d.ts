@@ -62,4 +62,4 @@ declare namespace SVGtoPDF {
         precision?: number
     }
 }
-export = SVGtoPDF
+export { SVGtoPDF }

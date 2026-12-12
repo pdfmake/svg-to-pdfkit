@@ -15,8 +15,18 @@ import { parseStyleSheet } from './styles.js'
 import { inverseMatrix } from './transforms.js'
 import { parseXml } from './xml.js'
 
+export { getSVGDimensions } from './dimensions.js'
+
 export function SVGtoPDF(doc, svg, x, y, options) {
   options = options || {};
+
+  const viewportOverride = options.viewportOverride;
+  if (viewportOverride !== undefined && (
+    !viewportOverride || !Number.isFinite(viewportOverride.width) || viewportOverride.width <= 0 ||
+    !Number.isFinite(viewportOverride.height) || viewportOverride.height <= 0
+  )) {
+    throw new RangeError('SVGtoPDF: viewportOverride requires positive, finite width and height');
+  }
 
   const useCmyk = options.cmyk === true;
   const pdfWriter = createPdfWriter(doc, useCmyk);
@@ -123,7 +133,7 @@ export function SVGtoPDF(doc, svg, x, y, options) {
   });
   const { SvgElemUse, SvgElemSymbol, SvgElemGroup, SvgElemLink, SvgElemSvg } = createSvgContainerElements({
     doc, pdfWriter, createSVGElement, SvgElemHasChildren, SvgElemTspan, SvgShape,
-    getPageBBox, viewportWidth, viewportHeight, preserveAspectRatio
+    getPageBBox, viewportWidth, viewportHeight, preserveAspectRatio, root: svg, viewportOverride, pxToPt
   });
   const SvgElemImage = createSvgImageElement({
     doc, SvgElemStylable, SvgShape, imageCallback, warningCallback, docFillColor, defaultColors: DefaultColors

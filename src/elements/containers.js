@@ -2,7 +2,7 @@ import { multiplyMatrix, parseAspectRatio } from '../transforms.js'
 
 export function createSvgContainerElements({
   doc, pdfWriter, createSVGElement, SvgElemHasChildren, SvgElemTspan, SvgShape,
-  getPageBBox, viewportWidth, viewportHeight, preserveAspectRatio
+  getPageBBox, viewportWidth, viewportHeight, preserveAspectRatio, root, viewportOverride, pxToPt
 }) {
   const { docBeginGroup, docEndGroup, docInsertGroup, docInsertLink, getGlobalMatrix } = pdfWriter;
 
@@ -99,21 +99,32 @@ export function createSvgContainerElements({
 
   function SvgElemSvg(obj, inherits) {
     SvgElemContainer.call(this, obj, inherits);
-    let width = this.getLength('width', this.getParentVWidth(), this.getParentVWidth()),
-      height = this.getLength('height', this.getParentVHeight(), this.getParentVHeight()),
+    const override = obj === root ? viewportOverride : undefined;
+    let width = this.getLength('width', this.getParentVWidth(), override ? undefined : this.getParentVWidth()),
+      height = this.getLength('height', this.getParentVHeight(), override ? undefined : this.getParentVHeight()),
       x = this.getLength('x', this.getParentVWidth(), 0),
       y = this.getLength('y', this.getParentVHeight(), 0);
     if (inherits instanceof SvgElemUse) {
       width = inherits.getLength('width', inherits.getParentVWidth(), width);
       height = inherits.getLength('height', inherits.getParentVHeight(), height);
     }
-    let aspectRatio = this.attr('preserveAspectRatio'),
-      viewBox = this.getViewbox('viewBox', [0, 0, width, height]);
+    let aspectRatio = this.attr('preserveAspectRatio');
+    const targetWidth = override ? override.width / pxToPt : width;
+    const targetHeight = override ? override.height / pxToPt : height;
+    // without a viewBox, use the original dimensions as the coordinate space
+    const viewBox = this.getViewbox('viewBox', override ? [0, 0,
+      Number.isFinite(width) && width > 0 ? width : targetWidth,
+      Number.isFinite(height) && height > 0 ? height : targetHeight
+    ] : [0, 0, width, height]);
     if (this.isOuterElement && preserveAspectRatio) {
       x = y = 0;
       width = viewportWidth;
       height = viewportHeight;
       aspectRatio = preserveAspectRatio;
+    }
+    if (override) {
+      width = targetWidth;
+      height = targetHeight;
     }
     this.getVWidth = function () {
       return viewBox[2];
@@ -126,6 +137,9 @@ export function createSvgContainerElements({
       this.isOuterElement ? height : this.getParentVHeight()
     );
     this.drawInDocument = function (isClip, isMask) {
+      if (override && (viewBox[2] === 0 || viewBox[3] === 0)) {
+        return;
+      }
       doc.save();
       if (this.get('overflow') === 'hidden') {
         new SvgShape().M(x, y).L(x + width, y).L(x + width, y + height).L(x, y + height).Z()

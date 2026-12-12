@@ -38,6 +38,23 @@ PDFDocument.prototype.addSVG = function(svg, x, y, options) {
 doc.addSVG(svg, x, y, options);
 ```
 
+## Measure and resize an SVG
+
+`getSVGDimensions(svg)` accepts SVG markup or a DOM `SVGElement` and returns `{ width, height }`. It returns root dimensions as strings with their original units, such as `'100pt'` or `'50%'`. Invalid SVG input reported by the parser throws an error.
+
+Use `viewportOverride` to set the rendered width and height in PDF points without modifying the input. Both values must be positive finite numbers. The converter keeps the original `viewBox`, or uses the original root dimensions resolved in SVG units. If a root dimension is unavailable, the converter uses the target dimension for that axis. `preserveAspectRatio` controls how the drawing fits the new viewport.
+
+```js
+import { getSVGDimensions, SVGtoPDF } from '@pdfmake/svg-to-pdfkit';
+
+const svg = '<svg width="100px" height="50px"><rect width="100" height="50"/></svg>';
+getSVGDimensions(svg); // { width: '100px', height: '50px' }
+
+SVGtoPDF(doc, svg, 20, 20, {
+  viewportOverride: { width: 200, height: 100 }
+});
+```
+
 ## Parameters
 
 | Parameter | Type | Description |
@@ -55,6 +72,7 @@ All options are optional.
 | --- | --- | --- |
 | `width` | `number` | Initial viewport width in PDF points. Defaults to the page width. |
 | `height` | `number` | Initial viewport height in PDF points. Defaults to the page height. |
+| `viewportOverride` | `{ width: number, height: number }` | Sets the rendered root viewport size in PDF points. |
 | `preserveAspectRatio` | `string` | Overrides the SVG's `preserveAspectRatio` setting. |
 | `useCSS` | `boolean` | Uses computed CSS styles for a DOM `SVGElement` in a compatible browser. Defaults to `false`. |
 | `cmyk` | `boolean` | Converts named colors to CMYK. Defaults to `false`. |

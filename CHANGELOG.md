@@ -14,6 +14,8 @@
 - Added a `cmyk` option to convert named colors to CMYK
 - Added support for `mix-blend-mode` on SVG groups
 - Added support for `mask-type="alpha"` on SVG masks
+- Added `getSVGDimensions()` to read SVG dimensions with their original units and fall back to `viewBox`
+- Added a `viewportOverride` option to resize the root SVG viewport in PDF points without modifying the input
 - Fixed inline `style` precedence over stylesheet rules
 - Fixed case-sensitive parsing of named colors
 - Fixed clipping to SVG mask regions in both `objectBoundingBox` and `userSpaceOnUse` units

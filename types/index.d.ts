@@ -15,14 +15,24 @@ declare function SVGtoPDF(
     y: number,
     options: SVGtoPDF.Options,
 ): void
+
+/** Read the root SVG dimensions with their units, falling back to the viewBox per axis. */
+declare function getSVGDimensions(svg: SVGElement | string): {
+    width: string | undefined
+    height: string | undefined
+}
+
 declare namespace SVGtoPDF {
     export type Color = [[number, number, number] | [number, number, number, number] | string, number]
     export interface Options {
         // initial viewport width, by default it's the page width
         width?: number
 
-        // initial viewport width, by default it's the page height
+        // initial viewport height, by default it's the page height
         height?: number
+
+        // replace the rendered root viewport dimensions, in PDF points
+        viewportOverride?: { width: number; height: number }
 
         // override alignment of the SVG content inside its viewport
         preserveAspectRatio?: string
@@ -62,4 +72,4 @@ declare namespace SVGtoPDF {
         precision?: number
     }
 }
-export { SVGtoPDF }
+export { getSVGDimensions, SVGtoPDF }

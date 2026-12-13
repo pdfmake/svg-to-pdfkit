@@ -62,8 +62,8 @@ declare namespace SVGtoPDF {
         // convert named colors to CMYK (default = false)
         cmyk?: boolean
 
-        // function called when there is a warning
-        warningCallback?: (warning: string) => void
+        // called with a warning and, for image-loading failures, the original error
+        warningCallback?: (warning: string, error?: Error) => void
 
         // assume that units are PDF points instead of SVG pixels
         assumePt?: boolean

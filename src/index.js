@@ -76,8 +76,8 @@ export function SVGtoPDF(doc, svg, x, y, options) {
     precision = Math.ceil(Math.max(1, options.precision)) || 3;
 
   if (typeof warningCallback !== 'function') {
-    warningCallback = function (str) {
-      if (typeof console !== undefined && typeof console.warn === 'function') { console.warn(str); }
+    warningCallback = function (...args) {
+      if (typeof console !== 'undefined' && typeof console.warn === 'function') { console.warn(...args); }
     };
   }
 

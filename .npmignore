@@ -1,7 +1,9 @@
 .git*
 .idea/
 examples/
+tests/
 notes/
 .editorconfig
 package-lock.json
 yarn.lock
+vitest.config.mjs

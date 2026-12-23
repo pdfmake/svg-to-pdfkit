@@ -102,11 +102,11 @@ function parseSelector(v) {
 
 export function parseStyleSheet(v) {
   let parser = new StringParser(v.trim()), rules = [], rule;
-  while (rule = parser.match(/^\s*([^\{\}]*?)\s*\{([^\{\}]*?)\}/, true)) {
-    let selectors = rule[1].split(/\s*,\s*/g),
+  while (rule = parser.match(/^([^{}]*)\{([^{}]*)\}/, true)) {
+    let selectors = rule[1].split(','),
       css = parseStyleAttr(rule[2]);
     for (let i = 0; i < selectors.length; i++) {
-      let selector = parseSelector(selectors[i]);
+      let selector = parseSelector(selectors[i].trim());
       if (selector) {
         rules.push({ selector: selector, css: css });
       }

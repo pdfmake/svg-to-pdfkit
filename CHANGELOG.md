@@ -20,6 +20,7 @@
 - Fixed inline `style` precedence over stylesheet rules
 - Fixed case-sensitive parsing of named colors
 - Fixed clipping to SVG mask regions in both `objectBoundingBox` and `userSpaceOnUse` units
+- Fixed a regular expression denial-of-service (ReDoS) vulnerability in SVG stylesheet parsing
 
 ## 0.2.0 - 2026-11-13
 

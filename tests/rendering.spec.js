@@ -27,6 +27,13 @@ describe('SVGtoPDF rendering', () => {
     assert.match(pdf, /^0 0 1 scn$/m);
   });
 
+  it('applies class selectors in a stylesheet selector list with whitespace', async () => {
+    const pdf = await render('<style>circle { fill: black; }\n\tpath , \n .sample \t, ellipse { fill: blue; }</style>' +
+      '<rect class="sample" width="10" height="10" fill="red"/>');
+
+    assert.match(pdf, /^0 0 1 scn$/m);
+  });
+
   it('gives inline styles precedence over stylesheet rules', async () => {
     const pdf = await render('<style>#sample { fill: blue; }</style>' +
       '<rect id="sample" width="10" height="10" style="fill: lime"/>');

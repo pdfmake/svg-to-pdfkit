@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 - 2027-01-01
 
 - Switched the package to ESM with a named `SVGtoPDF` export
 - Added a support for parsing `hsl()` and `hsla()` color formats
